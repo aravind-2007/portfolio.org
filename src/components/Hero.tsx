@@ -52,6 +52,14 @@ const Hero = ({ onVideoLoaded, isLoading = false }: HeroProps) => {
   useEffect(() => {
     if (isLoading) return; // Do not observe or play until loader is gone
 
+    // Immediate playback check to prevent waiting for observer or scroll
+    if (videoRef.current && containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        videoRef.current.play().catch(e => console.log('Autoplay prevented:', e));
+      }
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
