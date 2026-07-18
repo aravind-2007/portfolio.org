@@ -1,0 +1,78 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Sora:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-background text-text-primary font-inter overflow-x-hidden antialiased;
+    cursor: auto;
+  }
+
+  @media (pointer: fine) {
+    body {
+      cursor: none; /* Custom cursor only on non-touch devices */
+    }
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-sora;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-card/60 backdrop-blur-[18px] border border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.1)];
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+::-webkit-scrollbar-thumb {
+  background: #7B2EFF;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9F5CFF;
+}
+
+/* Base styles for Lenis Smooth Scrolling */
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* Mobile & Performance Overrides */
+@media (pointer: coarse), (max-width: 768px), (prefers-reduced-motion: reduce) {
+  /* Reduce heavy rendering on mobile/tablets */
+  .glass {
+    backdrop-filter: blur(8px) !important; /* Lighter blur */
+    box-shadow: none !important;
+  }
+  
+  /* Disable expensive 3D transforms globally if needed, though Framer Motion often controls this inline */
+  * {
+    perspective: none !important;
+  }
+}
