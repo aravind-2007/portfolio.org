@@ -39,13 +39,7 @@ const achievementsData = [
   }
 ];
 
-const timelineData = [
-  { year: '2022', title: 'Started Programming' },
-  { year: '2023', title: 'Won First Hackathon' },
-  { year: '2024', title: 'Community Leader' },
-  { year: '2025', title: 'Founded DexLora Innovations' },
-  { year: '2026', title: 'Building Multiple Startups' },
-];
+
 
 const Counter = ({ value, suffix, isTextOnlyValue, textValue }: typeof achievementsData[0]) => {
   const [count, setCount] = useState(0);
@@ -106,56 +100,7 @@ const AchievementCard = ({ data, index }: { data: typeof achievementsData[0], in
   );
 };
 
-const TimelineNode = ({ data, isLast }: { data: typeof timelineData[0], isLast: boolean }) => {
-  const nodeRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(nodeRef, { once: true, margin: '-100px' });
-  
-  return (
-    <div className="flex flex-col items-center relative" ref={nodeRef}>
-      <motion.div 
-        initial={{ scale: 0 }}
-        animate={isInView ? { scale: 1 } : {}}
-        transition={{ type: 'spring', bounce: 0.5, duration: 0.6, delay: 0.2 }}
-        className="w-12 h-12 rounded-full bg-background border-4 border-card z-10 flex items-center justify-center shadow-[0_0_20px_rgba(123,46,255,0.5)]"
-      >
-        <div className="w-4 h-4 rounded-full bg-primary" />
-      </motion.div>
-      
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={isInView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.6, delay: 0.4 }}
-        className="mt-4 text-center"
-      >
-        <div className="text-primary font-space font-bold text-xl mb-1">{data.year}</div>
-        <div className="text-text-secondary font-inter text-sm max-w-[120px]">{data.title}</div>
-      </motion.div>
-      
-      {!isLast && (
-        <div className="hidden md:block absolute top-6 left-1/2 w-full h-[2px] bg-white/10 -z-0">
-          <motion.div 
-            initial={{ scaleX: 0 }}
-            animate={isInView ? { scaleX: 1 } : {}}
-            transition={{ duration: 1, delay: 0.5 }}
-            className="w-full h-full bg-gradient-to-r from-primary to-transparent origin-left"
-          />
-        </div>
-      )}
-      
-      {/* Mobile vertical line */}
-      {!isLast && (
-        <div className="md:hidden w-[2px] h-16 bg-white/10 my-2">
-          <motion.div 
-            initial={{ scaleY: 0 }}
-            animate={isInView ? { scaleY: 1 } : {}}
-            transition={{ duration: 1, delay: 0.5 }}
-            className="w-full h-full bg-gradient-to-b from-primary to-transparent origin-top"
-          />
-        </div>
-      )}
-    </div>
-  );
-};
+
 
 const Achievements = () => {
   const sectionRef = useRef<HTMLDivElement>(null);

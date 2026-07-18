@@ -1,5 +1,5 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
-import Lenis from '@studio-freight/lenis';
+import Lenis from 'lenis';
 import { LazyMotion, domAnimation } from 'framer-motion';
 import LoadingScreen from './components/LoadingScreen';
 import CustomCursor from './components/CustomCursor';

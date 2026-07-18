@@ -24,7 +24,7 @@ const startupsData = [
   }
 ];
 
-const StartupTimelineCard = ({ data, index, isLast }: { data: typeof startupsData[0], index: number, isLast: boolean }) => {
+const StartupTimelineCard = ({ data, index }: { data: typeof startupsData[0], index: number }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(cardRef, { once: true, margin: '-150px' });
   const isEven = index % 2 === 0;
@@ -111,7 +111,6 @@ const Startups = () => {
               key={index} 
               data={startup} 
               index={index} 
-              isLast={index === startupsData.length - 1} 
             />
           ))}
         </div>

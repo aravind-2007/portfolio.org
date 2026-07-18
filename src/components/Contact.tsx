@@ -3,7 +3,7 @@ import { motion, useInView } from 'framer-motion';
 import emailjs from '@emailjs/browser';
 import { SectionHeading } from './SectionHeading';
 import { Button } from './Button';
-import { FaEnvelope, FaPhoneAlt, FaLinkedin, FaGithub, FaMapMarkerAlt, FaCheckCircle, FaExclamationCircle, FaTimes } from 'react-icons/fa';
+import { FaEnvelope, FaPhoneAlt, FaLinkedin, FaGithub, FaMapMarkerAlt, FaCheckCircle, FaExclamationCircle } from 'react-icons/fa';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { AnimatePresence } from 'framer-motion';
