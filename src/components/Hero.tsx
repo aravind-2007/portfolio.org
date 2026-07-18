@@ -48,26 +48,44 @@ const Hero = ({ onVideoLoaded, isLoading = false }: HeroProps) => {
     localStorage.setItem('heroSoundEnabled', (!newMutedState).toString());
   };
 
-  // Intersection Observer for performance: Pause video when out of view
+  // Video Playback Lifecycle & Intersection Observer
   useEffect(() => {
-    if (isLoading) return; // Do not observe or play until loader is gone
+    if (isLoading) return; // Wait until loader is gone
 
-    // Immediate playback check to prevent waiting for observer or scroll
-    if (videoRef.current && containerRef.current) {
-      const rect = containerRef.current.getBoundingClientRect();
-      if (rect.top < window.innerHeight && rect.bottom > 0) {
-        videoRef.current.play().catch(e => console.log('Autoplay prevented:', e));
+    const video = videoRef.current;
+    if (!video) return;
+
+    // Helper to attempt play only if in viewport
+    const attemptPlay = () => {
+      if (containerRef.current) {
+        const rect = containerRef.current.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+          if (video.paused) {
+            video.play().catch(e => console.log('Autoplay prevented:', e));
+          }
+        }
       }
+    };
+
+    // Initial page load playback
+    if (video.readyState >= 1) {
+      attemptPlay();
+    } else {
+      video.addEventListener('loadedmetadata', attemptPlay, { once: true });
+      video.addEventListener('canplay', attemptPlay, { once: true });
     }
 
+    // Intersection Observer for scrolling pause/resume
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (videoRef.current) {
-            if (entry.isIntersecting) {
-              videoRef.current.play().catch(e => console.log('Autoplay prevented:', e));
-            } else {
-              videoRef.current.pause();
+          if (entry.isIntersecting) {
+            if (video.paused) {
+              video.play().catch(e => console.log('Autoplay prevented:', e));
+            }
+          } else {
+            if (!video.paused) {
+              video.pause();
             }
           }
         });
@@ -83,6 +101,8 @@ const Hero = ({ onVideoLoaded, isLoading = false }: HeroProps) => {
       if (containerRef.current) {
         observer.unobserve(containerRef.current);
       }
+      video.removeEventListener('loadedmetadata', attemptPlay);
+      video.removeEventListener('canplay', attemptPlay);
     };
   }, [isLoading]);
 
