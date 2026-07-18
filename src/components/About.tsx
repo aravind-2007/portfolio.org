@@ -104,8 +104,7 @@ const About = () => {
                   src={profileImg} 
                   alt="Aravind Muthiah M" 
                   className="w-full h-full object-cover"
-                  loading="lazy"
-                  decoding="async"
+                  loading="eager"
                 />
               </div>
             </motion.div>

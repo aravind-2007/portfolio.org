@@ -74,8 +74,8 @@ const ProjectCard = ({ data, index }: { data: typeof projectsData[0], index: num
           <img 
             src={data.image} 
             alt={data.title}
-            loading="lazy"
-            decoding="async"
+            loading={index === 0 ? "eager" : "lazy"}
+            decoding={index === 0 ? "auto" : "async"}
             className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
           />
         </motion.div>
