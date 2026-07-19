@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, memo } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { SectionHeading } from './SectionHeading';
 import { Button } from './Button';
@@ -48,7 +48,7 @@ const certificatesData = [
   }
 ];
 
-const CertificateCard = ({ data, index, onOpen }: { data: typeof certificatesData[0], index: number, onOpen: (file: string) => void }) => {
+const CertificateCard = memo(({ data, index, onOpen }: { data: typeof certificatesData[0], index: number, onOpen: (file: string) => void }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(cardRef, { once: true, margin: '-50px' });
 
@@ -88,11 +88,11 @@ const CertificateCard = ({ data, index, onOpen }: { data: typeof certificatesDat
           {data.description}
         </p>
 
-        <div className="flex flex-col sm:flex-row gap-3 mt-auto opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500">
-          <Button variant="secondary" className="w-full sm:w-1/2 py-2 text-sm gap-2" onClick={() => onOpen(data.file)}>
+        <div className="grid grid-cols-2 gap-3 mt-auto opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500">
+          <Button variant="secondary" className="w-full py-2 text-sm gap-2 flex justify-center items-center" onClick={() => onOpen(data.file)}>
             <FaExternalLinkAlt size={12} /> View
           </Button>
-          <Button variant="primary" className="w-full sm:w-1/2 py-2 text-sm gap-2" onClick={() => {
+          <Button variant="primary" className="w-full py-2 text-sm gap-2 flex justify-center items-center" onClick={() => {
             const link = document.createElement('a');
             link.href = data.file;
             link.download = `${data.title.replace(/\s+/g, '_')}_Certificate.pdf`;
@@ -104,25 +104,35 @@ const CertificateCard = ({ data, index, onOpen }: { data: typeof certificatesDat
       </div>
     </motion.div>
   );
-};
+});
 
 const Certificates = () => {
   const [modalFile, setModalFile] = useState<string | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [loadedFiles, setLoadedFiles] = useState<Set<string>>(new Set());
   const [fileError, setFileError] = useState(false);
 
   // Close modal on ESC key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setModalFile(null);
-        setFileError(false);
+        setIsOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const isPdf = modalFile?.toLowerCase().endsWith('.pdf');
+  const handleOpen = (file: string) => {
+    setModalFile(file);
+    setLoadedFiles(prev => new Set(prev).add(file));
+    setIsOpen(true);
+    setFileError(false);
+  };
+
+  const handleClose = () => {
+    setIsOpen(false);
+  };
 
   return (
     <section id="certificates" className="relative w-full py-24 md:py-32 bg-background-secondary overflow-hidden">
@@ -139,10 +149,7 @@ const Certificates = () => {
               key={index} 
               data={cert} 
               index={index} 
-              onOpen={(file) => {
-                setModalFile(file);
-                setFileError(false);
-              }} 
+              onOpen={handleOpen} 
             />
           ))}
         </div>
@@ -150,23 +157,17 @@ const Certificates = () => {
 
       {/* Fullscreen Modal */}
       <AnimatePresence>
-        {modalFile && (
+        {isOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            onClick={() => {
-              setModalFile(null);
-              setFileError(false);
-            }}
+            onClick={handleClose}
             className="fixed inset-0 z-[100] bg-background/95 backdrop-blur-lg flex items-center justify-center p-6 md:p-10 cursor-pointer"
           >
             <button 
-              onClick={() => {
-                setModalFile(null);
-                setFileError(false);
-              }}
+              onClick={handleClose}
               className="absolute top-6 right-6 md:top-10 md:right-10 w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-primary transition-colors duration-300 z-50"
               aria-label="Close modal"
             >
@@ -187,20 +188,36 @@ const Certificates = () => {
                   <h3 className="text-2xl font-sora font-bold text-white mb-2">Certificate unavailable.</h3>
                   <p className="text-white/60 font-inter">The requested certificate file could not be found or loaded.</p>
                 </div>
-              ) : isPdf ? (
-                <iframe 
-                  src={`${modalFile}#toolbar=0`} 
-                  className="w-full h-full border-none rounded-[24px]"
-                  onError={() => setFileError(true)}
-                  title="Certificate Viewer"
-                />
               ) : (
-                <img
-                  src={modalFile}
-                  alt="Certificate Full View"
-                  className="w-full h-full object-contain rounded-[24px]"
-                  onError={() => setFileError(true)}
-                />
+                <>
+                  {Array.from(loadedFiles).map(file => {
+                    const isFilePdf = file.toLowerCase().endsWith('.pdf');
+                    const isVisible = file === modalFile;
+                    
+                    if (!isFilePdf) {
+                      return isVisible ? (
+                        <img
+                          key={file}
+                          src={file}
+                          alt="Certificate Full View"
+                          className="w-full h-full object-contain rounded-[24px]"
+                          onError={() => setFileError(true)}
+                        />
+                      ) : null;
+                    }
+
+                    return (
+                      <iframe 
+                        key={file}
+                        src={`${file}#toolbar=0`} 
+                        className={`w-full h-full border-none rounded-[24px] ${isVisible ? 'block' : 'hidden'}`}
+                        onError={() => setFileError(true)}
+                        title="Certificate Viewer"
+                        loading="lazy"
+                      />
+                    );
+                  })}
+                </>
               )}
             </motion.div>
           </motion.div>

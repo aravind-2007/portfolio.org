@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, memo } from 'react';
 import { motion, useScroll, useTransform, useInView } from 'framer-motion';
 import { SectionHeading } from './SectionHeading';
 
@@ -47,7 +47,7 @@ const projectsData = [
   }
 ];
 
-const ProjectCard = ({ data, index }: { data: typeof projectsData[0], index: number }) => {
+const ProjectCard = memo(({ data, index }: { data: typeof projectsData[0], index: number }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(cardRef, { once: true, margin: '-100px' });
   const { scrollYProgress } = useScroll({
@@ -130,7 +130,7 @@ const ProjectCard = ({ data, index }: { data: typeof projectsData[0], index: num
       </div>
     </motion.div>
   );
-};
+});
 
 const Projects = () => {
   return (
