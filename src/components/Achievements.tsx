@@ -43,21 +43,19 @@ const achievementsData = [
 
 const Counter = ({ value, suffix, isTextOnlyValue, textValue }: typeof achievementsData[0]) => {
   const [count, setCount] = useState(0);
-  const [hasAnimated, setHasAnimated] = useState(false);
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "0px" });
+  const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   useEffect(() => {
-    if (isInView && !isTextOnlyValue && !hasAnimated) {
+    if (isInView && !isTextOnlyValue) {
       let start = 0;
       const duration = 2000;
-      const increment = (value as number) / (duration / 16);
+      const increment = value / (duration / 16);
       
       const timer = setInterval(() => {
         start += increment;
-        if (start >= (value as number)) {
-          setCount(value as number);
-          setHasAnimated(true);
+        if (start > value) {
+          setCount(value);
           clearInterval(timer);
         } else {
           setCount(Math.floor(start));
@@ -66,19 +64,7 @@ const Counter = ({ value, suffix, isTextOnlyValue, textValue }: typeof achieveme
       
       return () => clearInterval(timer);
     }
-  }, [isInView, value, isTextOnlyValue, hasAnimated]);
-
-  useEffect(() => {
-    if (!isTextOnlyValue) {
-      const fallback = setTimeout(() => {
-        if (!hasAnimated) {
-          setCount(value as number);
-          setHasAnimated(true);
-        }
-      }, 2500);
-      return () => clearTimeout(fallback);
-    }
-  }, [value, isTextOnlyValue, hasAnimated]);
+  }, [isInView, value, isTextOnlyValue]);
 
   if (isTextOnlyValue) return <span ref={ref}>{textValue}</span>;
   

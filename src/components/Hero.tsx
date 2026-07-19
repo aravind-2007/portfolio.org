@@ -148,7 +148,6 @@ const Hero = ({ onVideoLoaded, isLoading = false }: HeroProps) => {
           <video
             ref={videoRef}
             muted={isMuted}
-            autoPlay
             loop
             playsInline
             preload="metadata"
