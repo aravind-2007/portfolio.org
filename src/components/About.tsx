@@ -7,11 +7,45 @@ import { openResumeModal, downloadResume } from './ResumeModal';
 
 const Counter = ({ end, suffix = '' }: { end: number, suffix?: string }) => {
   const [count, setCount] = useState(0);
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const [hasStarted, setHasStarted] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(ref, { once: true, margin: "0px" });
 
   useEffect(() => {
-    if (isInView) {
+    if (isInView) setHasStarted(true);
+  }, [isInView]);
+
+  useEffect(() => {
+    const checkVisibility = () => {
+      if (ref.current) {
+        const rect = ref.current.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom >= 0) {
+          setHasStarted(true);
+        }
+      }
+    };
+
+    window.addEventListener('scroll', checkVisibility, { passive: true });
+    window.addEventListener('touchmove', checkVisibility, { passive: true });
+    
+    // Check initially after a short delay to allow rendering
+    const initTimer = setTimeout(checkVisibility, 100);
+    
+    // Ultimate fallback if events fail
+    const fallbackTimer = setTimeout(() => {
+      setHasStarted(true);
+    }, 3000);
+
+    return () => {
+      window.removeEventListener('scroll', checkVisibility);
+      window.removeEventListener('touchmove', checkVisibility);
+      clearTimeout(initTimer);
+      clearTimeout(fallbackTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (hasStarted) {
       let start = 0;
       const duration = 2000;
       const increment = end / (duration / 16);
@@ -28,7 +62,7 @@ const Counter = ({ end, suffix = '' }: { end: number, suffix?: string }) => {
       
       return () => clearInterval(timer);
     }
-  }, [isInView, end]);
+  }, [hasStarted, end]);
 
   return <span ref={ref}>{count}{suffix}</span>;
 };

@@ -43,11 +43,40 @@ const achievementsData = [
 
 const Counter = ({ value, suffix, isTextOnlyValue, textValue }: typeof achievementsData[0]) => {
   const [count, setCount] = useState(0);
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const [hasStarted, setHasStarted] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(ref, { once: true, margin: "0px" });
 
   useEffect(() => {
-    if (isInView && !isTextOnlyValue) {
+    if (isInView) setHasStarted(true);
+  }, [isInView]);
+
+  useEffect(() => {
+    const checkVisibility = () => {
+      if (ref.current) {
+        const rect = ref.current.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom >= 0) {
+          setHasStarted(true);
+        }
+      }
+    };
+
+    window.addEventListener('scroll', checkVisibility, { passive: true });
+    window.addEventListener('touchmove', checkVisibility, { passive: true });
+    
+    const initTimer = setTimeout(checkVisibility, 100);
+    const fallbackTimer = setTimeout(() => setHasStarted(true), 3000);
+
+    return () => {
+      window.removeEventListener('scroll', checkVisibility);
+      window.removeEventListener('touchmove', checkVisibility);
+      clearTimeout(initTimer);
+      clearTimeout(fallbackTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (hasStarted && !isTextOnlyValue) {
       let start = 0;
       const duration = 2000;
       const increment = value / (duration / 16);
@@ -64,7 +93,7 @@ const Counter = ({ value, suffix, isTextOnlyValue, textValue }: typeof achieveme
       
       return () => clearInterval(timer);
     }
-  }, [isInView, value, isTextOnlyValue]);
+  }, [hasStarted, value, isTextOnlyValue]);
 
   if (isTextOnlyValue) return <span ref={ref}>{textValue}</span>;
   
