@@ -7,19 +7,21 @@ import { openResumeModal, downloadResume } from './ResumeModal';
 
 const Counter = ({ end, suffix = '' }: { end: number, suffix?: string }) => {
   const [count, setCount] = useState(0);
+  const [hasAnimated, setHasAnimated] = useState(false);
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const isInView = useInView(ref, { once: true, margin: "0px" });
 
   useEffect(() => {
-    if (isInView) {
+    if (isInView && !hasAnimated) {
       let start = 0;
       const duration = 2000;
       const increment = end / (duration / 16);
       
       const timer = setInterval(() => {
         start += increment;
-        if (start > end) {
+        if (start >= end) {
           setCount(end);
+          setHasAnimated(true);
           clearInterval(timer);
         } else {
           setCount(Math.floor(start));
@@ -28,7 +30,17 @@ const Counter = ({ end, suffix = '' }: { end: number, suffix?: string }) => {
       
       return () => clearInterval(timer);
     }
-  }, [isInView, end]);
+  }, [isInView, end, hasAnimated]);
+
+  useEffect(() => {
+    const fallback = setTimeout(() => {
+      if (!hasAnimated) {
+        setCount(end);
+        setHasAnimated(true);
+      }
+    }, 2500);
+    return () => clearTimeout(fallback);
+  }, [end, hasAnimated]);
 
   return <span ref={ref}>{count}{suffix}</span>;
 };
