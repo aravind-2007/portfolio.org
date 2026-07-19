@@ -88,11 +88,11 @@ const CertificateCard = memo(({ data, index, onOpen }: { data: typeof certificat
           {data.description}
         </p>
 
-        <div className="grid grid-cols-2 gap-3 mt-auto opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500">
-          <Button variant="secondary" className="w-full py-2 text-sm gap-2 flex justify-center items-center" onClick={() => onOpen(data.file)}>
+        <div className="flex flex-row items-center justify-center gap-3 mt-auto opacity-0 transform translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 w-full">
+          <Button variant="secondary" className="flex-1 w-[50%] h-[42px] px-0 gap-2 flex justify-center items-center" onClick={() => onOpen(data.file)}>
             <FaExternalLinkAlt size={12} /> View
           </Button>
-          <Button variant="primary" className="w-full py-2 text-sm gap-2 flex justify-center items-center" onClick={() => {
+          <Button variant="primary" className="flex-1 w-[50%] h-[42px] px-0 gap-2 flex justify-center items-center" onClick={() => {
             const link = document.createElement('a');
             link.href = data.file;
             link.download = `${data.title.replace(/\s+/g, '_')}_Certificate.pdf`;
